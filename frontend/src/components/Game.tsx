@@ -292,7 +292,7 @@ export default function Game({ instanceKey, length, maxGuesses, guesses, status,
         try {
           await onSubmit(guess);
           // Call both state setters in the same synchronous block so React
-          // batches them into one render — prevents the duplicate-row flash.
+          // batches them into one render prevents the duplicate-row flash.
           setCurrentLetters([]);
           onGuessConfirmed?.();
           const t = setTimeout(() => setJustRevealedRow(null), flipDuration);
