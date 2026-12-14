@@ -11,7 +11,7 @@ import {
 import { getRoomToken, setRoomToken, clearRoomToken } from "@/lib/tokens";
 import { useRoomSocket } from "@/lib/useRoomSocket";
 import Game, { ScoredGuess } from "@/components/Game";
-import Scoreboard from "@/components/Scoreboard";
+import Scoreboard, { ScoreStrip } from "@/components/Scoreboard";
 import FinishModal from "@/components/FinishModal";
 
 // ---- main component ---------------------------------------------------------
@@ -235,19 +235,21 @@ export default function RoomPage() {
   // ---- render ---------------------------------------------------------------
 
   const pageStyle: React.CSSProperties = {
-    minHeight: "100vh",
+    minHeight: "var(--page-min-h, 100vh)",
     background: "#121213",
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    paddingTop: 24,
-    paddingBottom: 24,
+    paddingTop: "var(--page-pad-y, 24px)",
+    paddingBottom: "var(--page-pad-y, 24px)",
+    paddingLeft: "var(--page-pad-x, 0px)",
+    paddingRight: "var(--page-pad-x, 0px)",
   };
 
   // Not ready yet
   if (!tokenReady || initialLoading) {
     return (
-      <main style={{ ...pageStyle, justifyContent: "center" }}>
+      <main className="room-page" style={{ ...pageStyle, justifyContent: "center" }}>
         <span style={{ color: "#ffffff", fontSize: 20, fontWeight: 600 }}>Loading…</span>
       </main>
     );
@@ -260,7 +262,7 @@ export default function RoomPage() {
   // No token → show join form
   if (!token || tokenStale) {
     return (
-      <main style={{ ...pageStyle, justifyContent: "center" }}>
+      <main className="room-page" style={{ ...pageStyle, justifyContent: "center" }}>
         <form onSubmit={handleJoin} style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%", maxWidth: 280 }}>
           <p style={{ color: "#818384", fontSize: 13, textAlign: "center", margin: 0, letterSpacing: 1 }}>
             ROOM
@@ -293,7 +295,7 @@ export default function RoomPage() {
   // ---- LOBBY ----------------------------------------------------------------
   if (room.status === "lobby") {
     return (
-      <main style={pageStyle}>
+      <main className="room-page" style={pageStyle}>
         <Header onBack={handleBack} />
         <ReconnectingBanner show={isReconnecting} />
         <HostAwayBanner show={!isReconnecting && (room?.players.find(p => p.isHost)?.status === "disconnected") === true} />
@@ -358,8 +360,10 @@ export default function RoomPage() {
   // Round key: use startedAt so tiles fully remount each new round
   const roundKey = `${code}-${room.startedAt ?? "lobby"}`;
 
+  const roundOverBar = room.status === "finished" && !showModal;
+
   return (
-    <main style={pageStyle}>
+    <main className={roundOverBar ? "room-page round-over" : "room-page"} style={pageStyle}>
       <Header onBack={handleBack} />
       <ReconnectingBanner show={isReconnecting} />
       <HostPromotedBanner show={showHostPromoted} />
@@ -379,6 +383,29 @@ export default function RoomPage() {
         />
       )}
 
+      <div className="mobile-only" style={{ width: "100%" }}>
+        <ScoreStrip players={room.players} status={room.status} />
+        {roundOverBar && (
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 8 }}>
+            {room.target ? (
+              <p style={{ color: "#818384", fontSize: 14, margin: 0 }}>
+                Word: <strong style={{ color: "#ffffff", letterSpacing: 3 }}>{room.target}</strong>
+              </p>
+            ) : <span />}
+            {room.youAreHost ? (
+              <button onClick={handleNextRound} disabled={nextRoundLoading} style={{ ...primaryBtn, width: "auto", padding: "10px 18px" }}>
+                {nextRoundLoading ? "Starting…" : "Next Round"}
+              </button>
+            ) : (
+              <p style={{ color: "#818384", fontSize: 13, margin: 0 }}>Waiting for host…</p>
+            )}
+          </div>
+        )}
+        {roundOverBar && actionError && (
+          <p style={{ ...errorStyle, marginTop: 8 }}>{actionError}</p>
+        )}
+      </div>
+
       <div style={{ display: "flex", flexDirection: "row", gap: 40, alignItems: "flex-start", width: "100%", maxWidth: 720, justifyContent: "center" }}>
         {/* Game grid */}
         <div style={{ flex: "0 0 auto" }}>
@@ -396,7 +423,7 @@ export default function RoomPage() {
         </div>
 
         {/* Scoreboard */}
-        <div style={{ paddingTop: 44 }}>
+        <div className="desktop-only" style={{ paddingTop: 44 }}>
           <Scoreboard players={room.players} status={room.status} />
 
           {room.status === "finished" && !showModal && (
@@ -423,7 +450,7 @@ export default function RoomPage() {
 
       {/* Connection dot — subtle indicator in corner when connected */}
       {isConnected && (
-        <div style={{ position: "fixed", bottom: 12, right: 14, width: 8, height: 8, borderRadius: "50%", background: "#538d4e", opacity: 0.6 }} />
+        <div style={{ position: "fixed", bottom: 12, right: 14, width: 8, height: 8, borderRadius: "50%", background: "#538d4e", opacity: 0.6, pointerEvents: "none" }} />
       )}
     </main>
   );
@@ -435,13 +462,13 @@ function Header({ onBack }: { onBack: () => void }) {
   return (
     <div style={{
       position: "relative", width: "100%", maxWidth: 720,
-      borderBottom: "1px solid #3a3a3c", paddingBottom: 12, marginBottom: 20,
+      borderBottom: "1px solid #3a3a3c", paddingBottom: 12, marginBottom: "var(--header-mb, 20px)",
       display: "flex", alignItems: "center", justifyContent: "center",
     }}>
       <button onClick={onBack} className="back-btn" style={{ position: "absolute", left: 0, background: "none", border: "none", cursor: "pointer", padding: 4 }} aria-label="Back">
         <BackChevron size={20} />
       </button>
-      <h1 style={{ color: "#ffffff", fontSize: 24, fontWeight: 700, letterSpacing: 4, margin: 0 }}>
+      <h1 style={{ color: "#ffffff", fontSize: "var(--header-font, 24px)", fontWeight: 700, letterSpacing: 4, margin: 0 }}>
         WORDLE ROOMS
       </h1>
     </div>

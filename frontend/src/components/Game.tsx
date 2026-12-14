@@ -173,12 +173,12 @@ function Tile({ letter, state, flipDelay, bounce, bounceDelay }: TileProps) {
       className={[popClass, bounce ? "tile-bounce" : "", flipping === "front" ? "tile-flip-front" : "", flipping === "back" ? "tile-flip-back" : ""].filter(Boolean).join(" ")}
       onAnimationEnd={handleAnimationEnd}
       style={{
-        width: 62, height: 62,
+        width: "var(--tile-size, 62px)", height: "var(--tile-size, 62px)",
         border: `2px solid ${colors.border}`,
         background: colors.bg,
         color: "#ffffff",
         display: "flex", alignItems: "center", justifyContent: "center",
-        fontSize: 32, fontWeight: 700, userSelect: "none",
+        fontSize: "var(--tile-font, 32px)", fontWeight: 700, userSelect: "none",
         ...bounceStyle,
       }}
     >
@@ -347,9 +347,9 @@ export default function Game({ instanceKey, length, maxGuesses, guesses, status,
   const grid = buildGrid(guesses, currentLetters, length, maxGuesses, status);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+    <div className="game" style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
       {/* Toast */}
-      <div style={{ height: 36, display: "flex", alignItems: "center", marginBottom: 8 }}>
+      <div style={{ height: "var(--toast-h, 36px)", display: "flex", alignItems: "center", marginBottom: "var(--toast-mb, 8px)" }}>
         {toast && (
           <div style={{ background: "#ffffff", color: "#121213", borderRadius: 4, padding: "6px 14px", fontWeight: 700, fontSize: 14 }}>
             {toast}
@@ -358,7 +358,7 @@ export default function Game({ instanceKey, length, maxGuesses, guesses, status,
       </div>
 
       {/* Grid */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 5, marginBottom: 24 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 5, marginBottom: "var(--grid-mb, 24px)" }}>
         {grid.map((row, rowIdx) => (
           <div
             key={`${instanceKey}-${rowIdx}`}
@@ -393,7 +393,8 @@ export default function Game({ instanceKey, length, maxGuesses, guesses, status,
                   onClick={() => handleKey(key)}
                   disabled={isInputDisabled}
                   style={{
-                    width: isWide ? 65 : 43, height: 58,
+                    width: isWide ? "var(--key-wide-w, 65px)" : "var(--key-w, 43px)",
+                    height: "var(--key-h, 58px)",
                     background: KEY_COLORS[ks].bg,
                     color: "#ffffff",
                     border: "none", borderRadius: 4,

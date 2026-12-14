@@ -107,27 +107,36 @@ export default function PlayPage() {
     : "playing";
 
   return (
-    <main style={{ minHeight: "100vh", background: "#121213", display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 24, paddingBottom: 24 }}>
+    <main className="play-page" style={{ minHeight: "var(--page-min-h, 100vh)", background: "#121213", display: "flex", flexDirection: "column", alignItems: "center", paddingTop: "var(--page-pad-y, 24px)", paddingBottom: "var(--page-pad-y, 24px)", paddingLeft: "var(--page-pad-x, 0px)", paddingRight: "var(--page-pad-x, 0px)" }}>
       {/* Header */}
-      <h1 style={{ color: "#ffffff", fontSize: 28, fontWeight: 700, letterSpacing: 4, borderBottom: "1px solid #3a3a3c", width: "100%", maxWidth: 500, textAlign: "center", paddingBottom: 12, marginBottom: 16 }}>
+      <h1 style={{ color: "#ffffff", fontSize: "var(--play-title-font, 28px)", fontWeight: 700, letterSpacing: 4, borderBottom: "1px solid #3a3a3c", width: "100%", maxWidth: 500, textAlign: "center", paddingBottom: 12, marginBottom: "var(--play-title-mb, 16px)" }}>
         WORDLE
       </h1>
 
       {/* Status message (win/lose) */}
-      <div style={{ height: 36, display: "flex", alignItems: "center", marginBottom: 8 }}>
+      <div style={{ height: "var(--toast-h, 36px)", display: "flex", alignItems: "center", marginBottom: "var(--toast-mb, 8px)" }}>
         {statusMsg ? (
           <div style={{ background: "#ffffff", color: "#121213", borderRadius: 4, padding: "6px 14px", fontWeight: 700, fontSize: 14 }}>
             {statusMsg}
           </div>
         ) : gameState.status === "won" ? (
-          <div style={{ color: "#538d4e", fontWeight: 700, fontSize: 18 }}>
+          <div style={{ color: "#538d4e", fontWeight: 700, fontSize: "var(--status-font, 18px)" }}>
             Solved in {gameState.guesses.length}!
           </div>
         ) : gameState.status === "lost" ? (
-          <div style={{ color: "#b59f3b", fontWeight: 700, fontSize: 18 }}>
+          <div style={{ color: "#b59f3b", fontWeight: 700, fontSize: "var(--status-font, 18px)" }}>
             The word was {gameState.target}
           </div>
         ) : null}
+        {gameState.status !== "playing" && (
+          <button
+            className="mobile-only"
+            onClick={resetGame}
+            style={{ marginLeft: 12, background: "#538d4e", color: "#ffffff", border: "none", borderRadius: 4, padding: "6px 14px", fontWeight: 700, fontSize: 14, cursor: "pointer", letterSpacing: 1, whiteSpace: "nowrap" }}
+          >
+            New Game
+          </button>
+        )}
       </div>
 
       <Game
@@ -143,6 +152,7 @@ export default function PlayPage() {
 
       {gameState.status !== "playing" && (
         <button
+          className="desktop-only"
           onClick={resetGame}
           style={{ marginTop: 24, background: "#538d4e", color: "#ffffff", border: "none", borderRadius: 4, padding: "12px 28px", fontWeight: 700, fontSize: 16, cursor: "pointer", letterSpacing: 1 }}
         >

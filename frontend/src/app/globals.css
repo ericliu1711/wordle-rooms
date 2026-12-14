@@ -80,3 +80,84 @@ body {
 .back-btn:hover {
   color: #ffffff;
 }
+
+/* ---- mobile ----------------------------------------------------------------
+   Every inline size that changes on phones reads a CSS variable whose fallback
+   is the desktop value, so nothing above the breakpoint is affected. */
+
+.mobile-only {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-only {
+    display: block;
+  }
+
+  .desktop-only {
+    display: none !important;
+  }
+
+  :root {
+    --page-min-h: 100dvh;
+    --page-pad-y: 12px;
+    --page-pad-x: 12px;
+    --header-font: 20px;
+    --header-mb: 12px;
+    --play-title-font: 24px;
+    --play-title-mb: 8px;
+    --toast-h: 32px;
+    --toast-mb: 4px;
+    --grid-mb: 12px;
+    --key-h: 52px;
+  }
+
+  /* Vertical space on each page that isn't the toast, grid or keyboard. */
+  .room-page {
+    --game-chrome-h: 116px;
+  }
+
+  .room-page.round-over {
+    --game-chrome-h: 164px;
+  }
+
+  .play-page {
+    --game-chrome-h: 119px;
+    --status-font: 15px;
+  }
+
+  .game {
+    --key-w: min(43px, calc((100vw - 2 * var(--page-pad-x) - 9 * 6px) / 10));
+    --key-wide-w: calc(var(--key-w) * 1.5);
+    --tile-size: max(
+      28px,
+      min(
+        62px,
+        calc((100vw - 2 * var(--page-pad-x) - 4 * 5px) / 5),
+        calc((100dvh - var(--game-chrome-h) - var(--toast-h) - var(--toast-mb) - var(--grid-mb) - 3 * var(--key-h) - 2 * 8px - 5 * 5px) / 6)
+      )
+    );
+    --tile-font: calc(var(--tile-size) * 0.5);
+  }
+
+  .finish-modal {
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 600px) and (max-height: 680px) {
+  :root {
+    --key-h: 46px;
+  }
+}
